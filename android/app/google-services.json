@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1034046782831",
+    "project_id": "eagle-workshop",
+    "storage_bucket": "eagle-workshop.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1034046782831:android:ade474fa4e39102b5dbc9a",
+        "android_client_info": {
+          "package_name": "com.example.Eagles_nest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCx2iqBzMG6pf1gLHAo5ooxUYD3WIb6dic"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1034046782831:android:4f8cb78826a9438d5dbc9a",
+        "android_client_info": {
+          "package_name": "com.example.app_3"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCx2iqBzMG6pf1gLHAo5ooxUYD3WIb6dic"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
