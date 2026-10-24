@@ -26,9 +26,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // User profile data
   String userName = 'P.S.MOHAN';
-  String businessName = "EAGLE'S Workshop";
+  String businessName = "EAGLE AUTOMOBILES";
   String phoneNumber = '+91 98656 79726';
-  String email = 'eagleautocars79726@gmail. Com';
+  String email = 'eagleautocars79726@gmail.com';
+  
 
   @override
   void initState() {
@@ -54,9 +55,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
       userName = prefs.getString('userName') ?? 'P.S.MOHAN';
-      businessName = prefs.getString('businessName') ?? "EAGLE'S Workshop";
+      businessName = prefs.getString('businessName') ?? "EAGLE AUTOMOBILES";
       phoneNumber = prefs.getString('phoneNumber') ?? '+91 98656 79726';
-      email = prefs.getString('email') ?? 'eagleautocars79726@gmail. Com';
+      email = prefs.getString('email') ?? 'eagleautocars79726@gmail.com';
     });
   }
 
@@ -88,6 +89,130 @@ class _DashboardScreenState extends State<DashboardScreen> {
         break;
     }
     endDate = now;
+  }
+
+  /// Shows a PIN/password dialog before navigating to InventoryScreen.
+  Future<void> _navigateToInventoryWithAuth() async {
+    final prefs = await SharedPreferences.getInstance();
+    const defaultPassword = '123456';
+    final storedPassword = prefs.getString('userPassword') ?? defaultPassword;
+
+    if (!mounted) return;
+
+    final pinController = TextEditingController();
+    bool obscure = true;
+    String? errorText;
+
+    final granted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          backgroundColor: isDarkMode ? const Color(0xFF1E1E2E) : Colors.white,
+          title: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Colors.green, Color(0xFF00897B)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(50),
+                ),
+                child: const Icon(Icons.inventory_2, color: Colors.white, size: 30),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Inventory Access',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: isDarkMode ? Colors.white : Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Enter your password to continue',
+                style: TextStyle(fontSize: 13, color: Colors.grey[600], fontWeight: FontWeight.normal),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: pinController,
+                obscureText: obscure,
+                autofocus: true,
+                keyboardType: TextInputType.visiblePassword,
+                decoration: InputDecoration(
+                  hintText: 'Password',
+                  errorText: errorText,
+                  prefixIcon: const Icon(Icons.lock_outline, color: Colors.green),
+                  suffixIcon: IconButton(
+                    icon: Icon(obscure ? Icons.visibility_off : Icons.visibility, color: Colors.grey),
+                    onPressed: () => setDialogState(() => obscure = !obscure),
+                  ),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Colors.green, width: 2),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Colors.red, width: 2),
+                  ),
+                  filled: true,
+                  fillColor: isDarkMode ? const Color(0xFF2A2A3E) : Colors.grey[50],
+                ),
+                onSubmitted: (_) {
+                  if (pinController.text == storedPassword) {
+                    Navigator.pop(ctx, true);
+                  } else {
+                    setDialogState(() => errorText = 'Incorrect password. Try again.');
+                    pinController.clear();
+                  }
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            ),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.arrow_forward, size: 16),
+              label: const Text('Enter'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              ),
+              onPressed: () {
+                if (pinController.text == storedPassword) {
+                  Navigator.pop(ctx, true);
+                } else {
+                  setDialogState(() => errorText = 'Incorrect password. Try again.');
+                  pinController.clear();
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (granted == true && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const InventoryScreen()),
+      );
+    }
   }
 
   @override
@@ -324,7 +449,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               },
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 12,height: 10,),
                           Expanded(
                             child: _buildClickableStatusCard(
                               'Ready Job',
@@ -368,16 +493,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                 const SizedBox(height: 16),
 
-                // Financial Cards with REAL DATA (CLICKABLE)
-                StreamBuilder<QuerySnapshot>(
+                // Financial Cards with REAL DATA INCLUDING DISCOUNT (CLICKABLE)
+
+                
+                
+StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance.collection('quotations').snapshots(),
                   builder: (context, snapshot) {
                     double sparePartSales = 0;
                     double serviceCharges = 0;
+                    double totalDiscount = 0;
 
                     if (snapshot.hasData) {
                       for (var doc in snapshot.data!.docs) {
                         final data = doc.data() as Map<String, dynamic>;
+                        
+                        // ONLY COUNT PAID QUOTATIONS
+                        final bool isPaid = data['isPaid'] ?? false;
+                        if (!isPaid) continue;
                         
                         // Filter by date range
                         if (startDate != null && data['createdAt'] != null) {
@@ -398,10 +531,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           final total = data['servicesTotal'];
                           serviceCharges += (total is int) ? total.toDouble() : total;
                         }
+
+                        // Add discount
+                        if (data['discount'] != null) {
+                          final discount = data['discount'];
+                          totalDiscount += (discount is int) ? discount.toDouble() : discount;
+                        }
                       }
                     }
 
-                    final totalCollection = sparePartSales + serviceCharges;
+                    // Calculate total collection AFTER discount
+                    final totalCollection = (sparePartSales + serviceCharges) - totalDiscount;
 
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -415,14 +555,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               Colors.purple,
                               cardColor,
                               textColor,
-                              () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const InventoryScreen(),
-                                  ),
-                                );
-                              },
+                              () => _navigateToInventoryWithAuth(),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -434,14 +567,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               Colors.teal,
                               cardColor,
                               textColor,
-                              () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const InventoryScreen(),
-                                  ),
-                                );
-                              },
+                              () => _navigateToInventoryWithAuth(),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -453,14 +579,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               Colors.green,
                               cardColor,
                               textColor,
-                              () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const InventoryScreen(),
-                                  ),
-                                );
-                              },
+                              () => _navigateToInventoryWithAuth(),
                             ),
                           ),
                         ],
@@ -468,8 +587,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     );
                   },
                 ),
-
+                 
                 const SizedBox(height: 16),
+
+                
 
                 // Quick Actions Grid
                 Padding(
@@ -518,14 +639,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Colors.green,
                         cardColor,
                         textColor,
-                        () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const InventoryScreen(),
-                            ),
-                          );
-                        },
+                        _navigateToInventoryWithAuth,
                       ),
                       _buildActionCard(
                         'Reports',
@@ -551,6 +665,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildDrawer(Color cardColor, Color? textColor, Color? subtextColor) {
+
+
+    return StreamBuilder<QuerySnapshot>(
+                  stream: FirebaseFirestore.instance.collection('quotations').snapshots(),
+                  builder: (context, snapshot) {
+                    double totalDiscount = 0;
+
+                    if (snapshot.hasData) {
+                      for (var doc in snapshot.data!.docs) {
+                        final data = doc.data() as Map<String, dynamic>;
+                        
+
+                        // Add discount
+                        if (data['discount'] != null) {
+                          final discount = data['discount'];
+                          totalDiscount += (discount is int) ? discount.toDouble() : discount;
+                        }
+                      }
+                    }
     return Drawer(
       backgroundColor: cardColor,
       child: ListView(
@@ -645,12 +778,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
             title: Text('Inventory', style: TextStyle(color: textColor)),
             onTap: () {
               Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const InventoryScreen()),
-              );
+              _navigateToInventoryWithAuth();
             },
           ),
+          ListTile(
+              leading: const Icon(Icons.local_offer, color: Colors.red),
+              title: Text(
+                'Total Discount: ₹${totalDiscount.toStringAsFixed(2)}',
+                style: TextStyle(
+                  color: textColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
           const Divider(),
           ListTile(
             leading: const Icon(Icons.help_outline, color: Colors.grey),
@@ -670,6 +811,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
     );
+  },
+  );
   }
 
   void _showEditProfileDialog(Color cardColor, Color? textColor) {
@@ -1008,6 +1151,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     double totalRevenue = 0;
     double totalSpares = 0;
     double totalServices = 0;
+    double totalDiscount = 0;
     int totalQuotations = 0;
     Map<String, double> sparePartsBreakdown = {};
     Map<String, double> servicesBreakdown = {};
@@ -1060,9 +1204,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final amount = (total is int) ? total.toDouble() : total;
         totalServices += amount;
       }
+
+      // Add discount
+      if (data['discount'] != null) {
+        final discount = data['discount'];
+        totalDiscount += (discount is int) ? discount.toDouble() : discount;
+      }
     }
 
-    totalRevenue = totalSpares + totalServices;
+    // Calculate total revenue AFTER discount
+    totalRevenue = (totalSpares + totalServices) - totalDiscount;
 
     showDialog(
       context: context,
@@ -1087,6 +1238,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             double liveRevenue = 0;
             double liveSpares = 0;
             double liveServices = 0;
+            double liveDiscount = 0;
             int liveQuotations = 0;
             Map<String, double> liveSparePartsBreakdown = {};
             Map<String, double> liveServicesBreakdown = {};
@@ -1139,9 +1291,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 final amount = (total is int) ? total.toDouble() : total;
                 liveServices += amount;
               }
+
+              // Add discount
+              if (data['discount'] != null) {
+                final discount = data['discount'];
+                liveDiscount += (discount is int) ? discount.toDouble() : discount;
+              }
             }
 
-            liveRevenue = liveSpares + liveServices;
+            // Calculate revenue AFTER discount
+            liveRevenue = (liveSpares + liveServices) - liveDiscount;
 
             return SingleChildScrollView(
               child: Column(
@@ -1363,6 +1522,52 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  
+                  // Discount Section
+                  Text(
+                    'Total Discount',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.red.withOpacity(0.3)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.discount, color: Colors.red, size: 20),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Total',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: textColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          '- Rs.${liveDiscount.toStringAsFixed(0)}',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             );
@@ -1386,6 +1591,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 totalRevenue,
                 totalSpares,
                 totalServices,
+                totalDiscount,
                 totalQuotations,
                 sparePartsBreakdown,
                 servicesBreakdown,
@@ -1404,6 +1610,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     double totalRevenue,
     double totalSpares,
     double totalServices,
+    double totalDiscount,
     int totalQuotations,
     Map<String, double> sparePartsBreakdown,
     Map<String, double> servicesBreakdown,
@@ -1523,7 +1730,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                     children: [
                       pw.Text(
-                        'Total Revenue',
+                        'Total Revenue (After Discount)',
                         style: pw.TextStyle(
                           fontSize: 16,
                           fontWeight: pw.FontWeight.bold,
@@ -1714,6 +1921,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
               ],
+            ),
+
+            pw.SizedBox(height: 16),
+
+            // Discount Section
+            pw.Container(
+              padding: const pw.EdgeInsets.all(12),
+              decoration: pw.BoxDecoration(
+                color: PdfColors.red50,
+                borderRadius: pw.BorderRadius.circular(8),
+                border: pw.Border.all(color: PdfColors.red, width: 1),
+              ),
+              child: pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Text(
+                    'Total Discount Applied',
+                    style: pw.TextStyle(
+                      fontSize: 14,
+                      fontWeight: pw.FontWeight.bold,
+                      color: PdfColors.red,
+                    ),
+                  ),
+                  pw.Text(
+                    '- Rs.${totalDiscount.toStringAsFixed(2)}',
+                    style: pw.TextStyle(
+                      fontSize: 16,
+                      fontWeight: pw.FontWeight.bold,
+                      color: PdfColors.red,
+                    ),
+                  ),
+                ],
+              ),
             ),
 
             pw.SizedBox(height: 32),

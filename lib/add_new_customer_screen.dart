@@ -37,33 +37,178 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   DateTime? selectedExpectedOutDate;
 
   final List<String> vehicleBrands = [
-    'Maruti Suzuki',
-    'Hyundai',
-    'Tata',
-    'Mahindra',
-    'Honda',
-    'Toyota',
-    'Kia',
-    'Renault',
-    'Nissan',
-    'Volkswagen',
-    'Skoda',
-    'Ford',
-    'Chevrolet',
-    'MG',
-    'Jeep',
-  ];
+  'MARUTI SUZUKI',
+  'HYUNDAI',
+  'TATA',
+  'MAHINDRA',
+  'HONDA',
+  'TOYOTA',
+  'KIA',
+  'RENAULT',
+  'NISSAN',
+  'VOLKSWAGEN',
+  'SKODA',
+  'FORD',
+  'CHEVROLET',
+  'MG',
+  'JEEP',
+  'CITROEN',
+  'BYD',
+  'BMW',
+  'MERCEDES-BENZ',
+  'AUDI',
+  'VOLVO',
+  'LEXUS',
+  'JAGUAR',
+  'LAND ROVER',
+  'PORSCHE',
+  'MINI',
+  'ISUZU',
+  'FORCE MOTORS',
+  'ASHOK LEYLAND',
+  'FIAT',
+  'DATSUN',
+];
 
-  final Map<String, List<String>> vehicleModels = {
-    'Maruti Suzuki': ['Alto', 'Swift', 'Baleno', 'Wagon R', 'Dzire', 'Ertiga', 'Vitara Brezza', 'S-Cross'],
-    'Hyundai': ['i10', 'i20', 'Venue', 'Creta', 'Verna', 'Alcazar', 'Tucson', 'Exter'],
-    'Tata': ['Tiago', 'Tigor', 'Altroz', 'Nexon', 'Harrier', 'Safari', 'Punch'],
-    'Mahindra': ['Bolero', 'Scorpio', 'XUV300', 'XUV500', 'XUV700', 'Thar', 'Marazzo'],
-    'Honda': ['Amaze', 'City', 'Jazz', 'WR-V', 'Civic', 'CR-V'],
-    'Toyota': ['Glanza', 'Urban Cruiser', 'Fortuner', 'Innova Crysta', 'Camry'],
-    'Kia': ['Seltos', 'Sonet', 'Carens', 'Carnival'],
-    'Renault': ['Kwid', 'Triber', 'Kiger', 'Duster'],
-  };
+final Map<String, List<String>> vehicleModels = {
+  'MARUTI SUZUKI': [
+    'ALTO', 'ALTO K10', 'S-PRESSO', 'CELERIO', 'WAGON R',
+    'SWIFT', 'DZIRE', 'BALENO', 'FRONX', 'BREZZA',
+    'GRAND VITARA', 'XL6', 'ERTIGA', 'INVICTO', 'JIMNY',
+    'IGNIS', 'EECO', 'CIAZ', 'S-CROSS', 'VITARA BREZZA',
+  ],
+  'HYUNDAI': [
+    'GRAND I10 NIOS', 'I20', 'AURA', 'VENUE', 'VENUE N LINE',
+    'CRETA', 'CRETA N LINE', 'VERNA', 'ALCAZAR', 'TUCSON',
+    'EXTER', 'IONIQ 5', 'KONA ELECTRIC', 'XCENT', 'SANTRO',
+  ],
+  'TATA': [
+    'TIAGO', 'TIAGO EV', 'TIGOR', 'TIGOR EV', 'ALTROZ',
+    'PUNCH', 'PUNCH EV', 'NEXON', 'NEXON EV', 'CURVV',
+    'CURVV EV', 'HARRIER', 'SAFARI', 'HEXA', 'ZEST',
+    'BOLT', 'INDICA', 'INDIGO',
+  ],
+  'MAHINDRA': [
+    'BOLERO', 'BOLERO NEO', 'SCORPIO', 'SCORPIO N',
+    'XUV 3XO', 'XUV300', 'XUV500', 'XUV700',
+    'THAR', 'THAR ROXX', 'MARAZZO', 'BE 6', 'XEV 9E',
+    'KUV100', 'QUANTO', 'TUV300', 'VERITO',
+  ],
+  'HONDA': [
+    'AMAZE', 'CITY', 'CITY E:HEV', 'ELEVATE',
+    'JAZZ', 'WR-V', 'CIVIC', 'CR-V', 'BRIO',
+    'MOBILIO', 'BR-V', 'ACCORD',
+  ],
+  'TOYOTA': [
+    'GLANZA', 'URBAN CRUISER', 'URBAN CRUISER HYRYDER',
+    'TAISOR', 'RUMION', 'INNOVA CRYSTA', 'INNOVA HYCROSS',
+    'FORTUNER', 'HILUX', 'CAMRY', 'VELLFIRE',
+    'COROLLA ALTIS', 'ETIOS', 'YARIS', 'LAND CRUISER',
+  ],
+  'KIA': [
+    'SELTOS', 'SONET', 'CARENS', 'CARNIVAL',
+    'EV6', 'EV9', 'SYROS',
+  ],
+  'RENAULT': [
+    'KWID', 'TRIBER', 'KIGER', 'DUSTER',
+    'LODGY', 'CAPTUR', 'FLUENCE',
+  ],
+  'NISSAN': [
+    'MAGNITE', 'X-TRAIL', 'KICKS', 'TERRANO',
+    'SUNNY', 'MICRA', 'TEANA',
+  ],
+  'VOLKSWAGEN': [
+    'POLO', 'VENTO', 'TAIGUN', 'VIRTUS',
+    'TIGUAN', 'T-ROC', 'PASSAT', 'JETTA',
+  ],
+  'SKODA': [
+    'KUSHAQ', 'SLAVIA', 'KODIAQ', 'SUPERB',
+    'OCTAVIA', 'RAPID', 'FABIA', 'KYLAQ',
+  ],
+  'FORD': [
+    'ECOSPORT', 'ENDEAVOUR', 'FIGO', 'ASPIRE',
+    'FREESTYLE', 'FIESTA', 'IKON', 'MUSTANG',
+  ],
+  'CHEVROLET': [
+    'BEAT', 'SPARK', 'CRUZE', 'ENJOY',
+    'TAVERA', 'SAIL', 'CAPTIVA', 'TRAILBLAZER',
+  ],
+  'MG': [
+    'COMET EV', 'WINDSOR EV', 'ZS EV', 'ASTOR',
+    'HECTOR', 'HECTOR PLUS', 'GLOSTER', 'M9',
+  ],
+  'JEEP': [
+    'COMPASS', 'MERIDIAN', 'WRANGLER', 'GRAND CHEROKEE',
+    'CHEROKEE', 'RENEGADE',
+  ],
+  'CITROEN': [
+    'C3', 'EC3', 'C3 AIRCROSS', 'BASALT',
+    'C5 AIRCROSS', 'AIRCROSS X',
+  ],
+  'BYD': [
+    'ATTO 3', 'EMAX 7', 'SEAL', 'SEALION 7',
+    'E6', 'SEAL U',
+  ],
+  'BMW': [
+    '2 SERIES GRAN COUPE', '3 SERIES', '5 SERIES',
+    '7 SERIES', 'X1', 'X3', 'X5', 'X7',
+    'I4', 'I5', 'I7', 'IX1', 'IX',
+    'M2', 'M3', 'M4', 'M5',
+  ],
+  'MERCEDES-BENZ': [
+    'A-CLASS LIMOUSINE', 'C-CLASS', 'E-CLASS', 'S-CLASS',
+    'GLA', 'GLB', 'GLC', 'GLE', 'GLS',
+    'EQA', 'EQB', 'EQE SUV', 'EQS',
+    'AMG GT', 'CLE COUPE',
+  ],
+  'AUDI': [
+    'A3', 'A4', 'A6', 'A8 L',
+    'Q3', 'Q5', 'Q7', 'Q8',
+    'Q8 E-TRON', 'E-TRON GT', 'Q6 E-TRON',
+    'RS5', 'RS Q8',
+  ],
+  'VOLVO': [
+    'XC40', 'XC60', 'XC90', 'EX30',
+    'EX40', 'EC40', 'S90',
+  ],
+  'LEXUS': [
+    'ES', 'LS', 'NX', 'RX', 'LX',
+    'LM', 'UX', 'LC',
+  ],
+  'JAGUAR': [
+    'F-PACE', 'E-PACE', 'I-PACE',
+    'XE', 'XF', 'F-TYPE',
+  ],
+  'LAND ROVER': [
+    'DEFENDER', 'DISCOVERY', 'DISCOVERY SPORT',
+    'RANGE ROVER', 'RANGE ROVER SPORT',
+    'RANGE ROVER VELAR', 'RANGE ROVER EVOQUE',
+  ],
+  'PORSCHE': [
+    '911', '718 CAYMAN', '718 BOXSTER',
+    'MACAN', 'CAYENNE', 'PANAMERA', 'TAYCAN',
+  ],
+  'MINI': [
+    'COOPER', 'COOPER S', 'COUNTRYMAN',
+    'CONVERTIBLE', 'CLUBMAN',
+  ],
+  'ISUZU': [
+    'D-MAX', 'V-CROSS', 'MU-X',
+  ],
+  'FORCE MOTORS': [
+    'GURKHA', 'TRAX CRUISER', 'URBANIA',
+    'TRAVELLER', 'CITILINE',
+  ],
+  'ASHOK LEYLAND': [
+    'DOST', 'BADA DOST', 'PARTNER', 'MITR', 'STILE',
+  ],
+  'FIAT': [
+    'PUNTO', 'LINEA', 'AVVENTURA', 'PALIO', 'PUNTO EVO',
+  ],
+  'DATSUN': [
+    'GO', 'GO+', 'REDI-GO',
+  ],
+};
 
   Future<void> _saveCustomerAndCreateJob() async {
     if (!_formKey.currentState!.validate()) return;

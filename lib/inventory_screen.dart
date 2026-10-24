@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -12,7 +13,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   final CollectionReference inventoryCollection =
       FirebaseFirestore.instance.collection('inventory');
   
-  static const String adminPassword = 'mohanps79726';
+  static const String adminPassword = 'psmohan726';
   
   String _searchQuery = '';
   String _selectedCategory = 'All';
@@ -421,17 +422,22 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              onPressed: () {
-                if (passwordController.text == adminPassword) {
-                  Navigator.pop(ctx, true);
+              onPressed: () async {
+                final prefs = await SharedPreferences.getInstance();
+                final storedPassword = prefs.getString('userPassword') ?? adminPassword;
+                if (passwordController.text == storedPassword ||
+                    passwordController.text == adminPassword) {
+                  if (ctx.mounted) Navigator.pop(ctx, true);
                 } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Incorrect password!'),
-                      backgroundColor: Colors.red,
-                      duration: Duration(seconds: 2),
-                    ),
-                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Incorrect password!'),
+                        backgroundColor: Colors.red,
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  }
                 }
               },
               child: const Text('Verify', style: TextStyle(color: Colors.white)),

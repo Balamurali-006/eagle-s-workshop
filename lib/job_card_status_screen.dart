@@ -11,7 +11,7 @@ class JobCardStatusScreen extends StatefulWidget {
 
 class _JobCardStatusScreenState extends State<JobCardStatusScreen> {
   String selectedTab = 'Open Job';
-  static const String adminPassword = 'mohanps79726';
+  static const String adminPassword = '123456';
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
